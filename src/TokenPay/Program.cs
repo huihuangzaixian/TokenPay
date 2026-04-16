@@ -7,6 +7,7 @@ using Serilog;
 using Serilog.Events;
 using System.Diagnostics;
 using System.Globalization;
+using System.Net;
 using System.Reflection;
 using System.Runtime;
 using System.Runtime.InteropServices;
@@ -22,7 +23,12 @@ using TokenPay.Models.EthModel;
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
     .Enrich.FromLogContext()
-    .WriteTo.File("logs/log-.log", rollingInterval: RollingInterval.Day)
+    .WriteTo.File("logs/log-.log",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 30,
+        fileSizeLimitBytes: 50 * 1024 * 1024,
+        rollOnFileSizeLimit: true,
+        shared: true)
     .WriteTo.Console()
     .CreateBootstrapLogger();
 Assembly assembly = Assembly.GetExecutingAssembly();
@@ -85,7 +91,12 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
                     .ReadFrom.Configuration(context.Configuration)
                     .ReadFrom.Services(services)
                     .Enrich.FromLogContext()
-                    .WriteTo.File("logs/log-.log", rollingInterval: RollingInterval.Day)
+                    .WriteTo.File("logs/log-.log",
+                        rollingInterval: RollingInterval.Day,
+                        retainedFileCountLimit: context.Configuration.GetValue("LogRetainedDays", 30),
+                        fileSizeLimitBytes: 50 * 1024 * 1024,
+                        rollOnFileSizeLimit: true,
+                        shared: true)
                     .WriteTo.Console()
                     );
 builder.Services.AddControllersWithViews()
@@ -108,6 +119,17 @@ IFreeSql fsql = new FreeSqlBuilder()
 Services.AddSingleton(fsql);
 Services.AddScoped<UnitOfWorkManager>();
 Services.AddFreeRepository();
+
+var archiveConnectionString = Configuration.GetConnectionString("Archive")
+    ?? "Data Source=archive.db;";
+IFreeSql archiveFsql = new FreeSqlBuilder()
+        .UseConnectionString(DataType.Sqlite, archiveConnectionString)
+        .UseAutoSyncStructure(true)
+        .UseAdoConnectionPool(true)
+        .UseNoneCommandParameter(true)
+        .Build();
+Services.AddSingleton(new ArchiveDb(archiveFsql));
+
 Services.AddHostedService<OrderExpiredService>();
 Services.AddHostedService<UpdateRateService>();
 Services.AddHostedService<OrderNotifyService>();
@@ -117,6 +139,7 @@ Services.AddHostedService<OrderCheckTRXService>();
 Services.AddHostedService<OrderCheckEVMBaseService>();
 Services.AddHostedService<OrderCheckEVMERC20Service>();
 Services.AddHostedService<CollectionTRONService>();
+Services.AddHostedService<OrderArchiveService>();
 Services.AddHttpContextAccessor();
 Services.AddEndpointsApiExplorer();
 Services.AddSwaggerGen(c =>
@@ -156,13 +179,22 @@ Services.AddSingleton(channel);
 
 var WebProxy = Configuration.GetValue<string>("WebProxy");
 FlurlHttp.Clients.UseNewtonsoft();
-if (!string.IsNullOrEmpty(WebProxy))
+FlurlHttp.Clients.WithDefaults(c =>
 {
-    FlurlHttp.Clients.WithDefaults(c =>
+    // HttpClient 单例化的关键配置：
+    // Flurl 4.x 内部按 BaseUrl 复用 HttpClient/HttpMessageHandler，
+    // 这里为默认的 HttpClientHandler 统一设定连接池上限与响应压缩，
+    // 避免高频轮询（TRC20/EVM 扫块、订单通知）导致 socket 耗尽及带宽浪费。
+    c.ConfigureInnerHandler(h =>
+    {
+        h.MaxConnectionsPerServer = 30;
+        h.AutomaticDecompression = DecompressionMethods.All;
+    });
+    if (!string.IsNullOrEmpty(WebProxy))
     {
         c.AddMiddleware(() => new ProxyHttpClientFactory(WebProxy));
-    });
-}
+    }
+});
 
 
 var app = builder.Build();

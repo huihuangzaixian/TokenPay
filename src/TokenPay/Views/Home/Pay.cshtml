@@ -1,5 +1,6 @@
-﻿@{
+@{
     ViewData["Title"] = "支付页";
+    ViewData["BodyClass"] = "pay-page";
     var Now = DateTime.Now.ToUniversalTime();
     var ExpireTime = ViewData.ContainsKey("ExpireTime") ? Convert.ToDateTime(ViewData["ExpireTime"]).ToUniversalTime() : Now;
 }
@@ -10,125 +11,163 @@
 @inject List<EVMChain> chain
 @if (Model == null)
 {
-    <div class="row align-items-center h-100">
-        <div class="text-center">
-            <h1 class="display-4">订单不存在！</h1>
+    <div class="pay-state">
+        <div class="pay-state-icon muted">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
         </div>
+        <div class="pay-state-title">订单不存在</div>
+        <div class="pay-state-desc">请检查订单链接是否正确</div>
     </div>
-
 }
 else
 {
-    <style>
-        .time {
-            font-family: Consolas,Menlo,Courier;
-        }
+    <div class="pay-wrap">
+        <div class="pay-card">
+            <div class="pay-header">
+                <div class="pay-brand">TokenPay · 区块链支付</div>
+                <div class="pay-amount">
+                    <span>@Model.Amount</span>
+                    <span class="symbol">@Model.Currency.ToCurrency(chain)</span>
+                </div>
+                <div class="pay-subtitle">@Model.Currency.ToBlockchainName(chain) · @Model.Currency.ToCurrency(chain, true)</div>
+                <div class="pay-status" id="payStatus">
+                    <span class="dot"></span>
+                    <span id="payStatusText">等待支付</span>
+                </div>
+            </div>
+            <div class="pay-body">
+                <div class="pay-countdown invisible" id="payCountdown">
+                    <div class="unit"><div class="num" id="day_show">0</div><div class="label">天</div></div>
+                    <div class="unit"><div class="num" id="hour_show">00</div><div class="label">时</div></div>
+                    <div class="unit"><div class="num" id="minute_show">00</div><div class="label">分</div></div>
+                    <div class="unit"><div class="num" id="second_show">00</div><div class="label">秒</div></div>
+                </div>
 
-        .address {
-        @if (@Model.ToAddress.StartsWith("T"))
-        {
-            @Html.Raw("font-size:14px;")
-        }
-        else
-        {
-            @Html.Raw("font-size:12px;")
-        }
-        }
-    </style>
-    <div class="text-center pt-2">
-        <h4 class="display-6">您正在支付 <span class="text-danger">@Model.Currency.ToBlockchainName(chain)</span> 的 <span class="text-danger">@Model.Currency.ToCurrency(chain,true)</span></h4>
+                <div class="pay-qr-section">
+                    <div class="pay-qr">
+                        <img src="data:image/png;base64,@ViewData["QrCode"]" alt="收款地址二维码">
+                    </div>
+                    <div class="pay-chain-tag">@Model.Currency.ToBlockchainName(chain) · @Model.Currency.ToCurrency(chain)</div>
+                </div>
 
-        <div class="d-flex mb-2">
-            <div class="input-group m-auto" style="width:410px;">
-                <input class="form-control form-control-sm" type="text" id="Token" value="@Model.ToAddress" readonly>
-                <button class="btn btn-primary btn-sm" data-clipboard-target="#Token">复制</button>
+                <div class="pay-data">
+                    <div class="pay-data-header">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        <span>支付金额</span>
+                    </div>
+                    <div class="pay-data-value amount">
+                        <span>@Model.Amount</span>
+                        <span class="symbol">@Model.Currency.ToCurrency(chain)</span>
+                    </div>
+                    <button class="copy-btn btn" data-clipboard-text="@Model.Amount" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>复制金额</span>
+                    </button>
+                </div>
+
+                <div class="pay-data">
+                    <div class="pay-data-header">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+                        <span>收款地址</span>
+                    </div>
+                    <div class="pay-data-value" id="Token">@Model.ToAddress</div>
+                    <button class="copy-btn btn" data-clipboard-target="#Token" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span>复制地址</span>
+                    </button>
+                </div>
+
+                <div class="pay-warning">
+                    <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <div>请仔细核对区块链和币种，避免丢失资产或支付失败</div>
+                </div>
+
+                <div class="pay-info-list">
+                    <div class="pay-info-item">
+                        <span class="label">订单编号</span>
+                        <span class="value">@Model.OutOrderId</span>
+                    </div>
+                    <div class="pay-info-item">
+                        <span class="label">过期时间</span>
+                        <span class="value">@ExpireTime.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</span>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="mb-2 fw-bold display-6 invisible time">
-            剩余时间：<span class="text-danger"><span id="day_show"></span><span id="hour_show"></span><span id="minute_show"></span><span id="second_show"></span></span>
-        </div>
-        <div class="text-danger fw-bold mb-2">请仔细核对区块链和币种，避免丢失资产或支付失败！！！</div>
-        <div class="mb-2">
-            <div class="text-danger fw-bold" style="position:relative;bottom:-6px;height:0;">区块链：@Model.Currency.ToBlockchainName(chain) 币种：@Model.Currency.ToCurrency(chain)</div>
-            <img src="data:image/png;base64,@ViewData["QrCode"]" class="border border-gray-300" alt="收款地址">
-            <div class="text-danger fw-semibold address" style="position:relative;top:-24px;height:0;">@Model.ToAddress</div>
-        </div>
-        <div class="text-start m-auto" style="width:300px;">
-            <div class="mb-2 fw-bold">
-                支付金额：<span class="text-danger">@Model.Amount @Model.Currency.ToCurrency(chain)</span><button class="btn btn-primary btn-sm ms-2" data-clipboard-text="@Model.Amount">复制</button>
-            </div>
-            <div class="mb-2">
-                订单编号：<span class="text-danger">@Model.OutOrderId</span>
-            </div>
-            <div class="mb-2">
-                过期时间：<span class="text-danger">@ExpireTime.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</span>
-            </div>
-            <div class="mt-4 text-start">
-                <div>区块链货币购买地址</div>
-                <div>1. 在 <a href="https://www.okx.com/buy-crypto#sourceBase=@Model.Currency.ToCurrency(chain)" target="_blank">OKX（欧易）</a> 购买 <span class="text-danger">@Model.Currency.ToCurrency(chain)</span></div>
-                <div>2. 在 <a href="https://p2p.binance.com/express/buy/@Model.Currency.ToCurrency(chain)" target="_blank">Binance（币安）</a> 购买 <span class="text-danger">@Model.Currency.ToCurrency(chain)</span></div>
-            </div>
-        </div>
+        <div class="pay-footer">Powered by TokenPay · 安全 · 去中心化</div>
     </div>
 
-    @section Scripts{
-    <script>
-        let Time;
-        var EndTime = new Date('@ExpireTime.ToUniversalTime().ToString("yyyy/MM/dd HH:mm:ss")');
-        function timer() {
-            window.setInterval(function () {
-                var intDiff = (EndTime - new Date(new Date().toISOString().replace('T',' ').replace('Z',''))) / 1000
-                if (intDiff <= 0) return;
-                $(".time").removeClass("invisible")
-                var day = 0,
-                    hour = 0,
-                    minute = 0,
-                    second = 0;
-                if (intDiff > 0) {
-                    day = Math.floor(intDiff / (60 * 60 * 24));
-                    hour = Math.floor(intDiff / (60 * 60)) - (day * 24);
-                    minute = Math.floor(intDiff / 60) - (day * 24 * 60) - (hour * 60);
-                    second = Math.floor(intDiff) - (day * 24 * 60 * 60) - (hour * 60 * 60) - (minute * 60);
+    @section Scripts {
+        <script>
+            window.PayI18n = { copied: '已复制到剪贴板', copyFailed: '复制失败，请手动复制' };
+            (function () {
+                var EndTime = new Date('@ExpireTime.ToUniversalTime().ToString("yyyy/MM/dd HH:mm:ss")');
+                var countdownEl = document.getElementById('payCountdown');
+                var dayEl = document.getElementById('day_show');
+                var hourEl = document.getElementById('hour_show');
+                var minEl = document.getElementById('minute_show');
+                var secEl = document.getElementById('second_show');
+
+                function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+                function updateCountdown() {
+                    var diff = (EndTime - new Date(new Date().toISOString().replace('T', ' ').replace('Z', ''))) / 1000;
+                    if (diff <= 0) {
+                        countdownEl.classList.add('invisible');
+                        return;
+                    }
+                    countdownEl.classList.remove('invisible');
+                    var d = Math.floor(diff / 86400);
+                    var h = Math.floor(diff / 3600) - d * 24;
+                    var m = Math.floor(diff / 60) - d * 1440 - h * 60;
+                    var s = Math.floor(diff) - d * 86400 - h * 3600 - m * 60;
+                    dayEl.textContent = d;
+                    hourEl.textContent = pad(h);
+                    minEl.textContent = pad(m);
+                    secEl.textContent = pad(s);
                 }
-                if (minute <= 9) minute = '0' + minute;
-                if (second <= 9) second = '0' + second;
-                if (day)
-                    $('#day_show').html(day + "天");
-                if (hour)
-                    $('#hour_show').html('<s id="h"></s>' + hour + '时');
-                if (minute)
-                    $('#minute_show').html('<s></s>' + minute + '分');
-                $('#second_show').html('<s></s>' + second + '秒');
-                intDiff--;
-            }, 1000);
-        }
-        $(() => {
-            timer();
-            Time = setInterval(Check, 1000);
-        })
-        function Check() {
-            var RedirectUrl = "@(Model?.RedirectUrl)";
-                $.get("/Check/@(Model?.Id)")
-                    .then(x => {
+
+                function showPaidOverlay() {
+                    var overlay = document.createElement('div');
+                    overlay.className = 'pay-overlay';
+                    overlay.innerHTML = '<div class="pay-overlay-card">'
+                        + '<div class="pay-overlay-icon"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
+                        + '<div class="pay-overlay-title">支付成功</div>'
+                        + '<div class="pay-overlay-desc">订单已确认，即将跳转...</div>'
+                        + '</div>';
+                    document.body.appendChild(overlay);
+                    requestAnimationFrame(function () { overlay.classList.add('show'); });
+                }
+
+                var checkTimer;
+                function check() {
+                    var redirectUrl = "@(Model?.RedirectUrl)";
+                    $.get("/Check/@(Model?.Id)").then(function (x) {
                         if (x === 'Pending') {
-                            console.log('待支付')
+                            // waiting
                         } else if (x === 'Expired') {
-                            clearInterval(Time)
-                            console.log('订单过期')
+                            clearInterval(checkTimer);
                             location.reload();
                         } else if (x === 'Paid') {
-                            clearInterval(Time)
-                            console.log('已支付')
-                            setTimeout(() => {
-                                if (RedirectUrl) {
-                                    location = RedirectUrl
-                                } else {
-                                    alert("已支付")
-                                }
-                            }, 0)
+                            clearInterval(checkTimer);
+                            var statusEl = document.getElementById('payStatus');
+                            var textEl = document.getElementById('payStatusText');
+                            if (statusEl) statusEl.classList.add('paid');
+                            if (textEl) textEl.textContent = '支付成功';
+                            showPaidOverlay();
+                            setTimeout(function () {
+                                if (redirectUrl) location.href = redirectUrl;
+                            }, 1500);
                         }
-                    })
-            }
+                    });
+                }
+
+                $(function () {
+                    updateCountdown();
+                    setInterval(updateCountdown, 1000);
+                    checkTimer = setInterval(check, 2000);
+                });
+            })();
         </script>
     }
 }

@@ -1,19 +1,26 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    var bodyClass = ViewData["BodyClass"] as string;
+}<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#6366f1" />
+    <meta name="referrer" content="no-referrer" />
     <title>@ViewData["Title"] - TokenPay支付中心</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pay.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TokenPay.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <div class="container h-100">
-        <main role="main" class="h-100">
+<body class="@bodyClass">
+    <div class="container-fluid p-0">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
+    <div class="pay-toast-container" id="payToastContainer"></div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/lib/clipboard/dist/clipboard.min.js"></script>

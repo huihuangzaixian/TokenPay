@@ -1,24 +1,30 @@
-﻿@{
+@{
     ViewData["Title"] = "订单过期";
+    ViewData["BodyClass"] = "pay-page";
 }
 @using TokenPay.Domains;
 @model TokenPay.Domains.TokenOrders
-<div class="row align-items-center h-100">
-    @if (Model == null)
-    {
-        <div class="text-center">
-            <h4 class="display-4">订单不存在！</h4>
+@if (Model == null)
+{
+    <div class="pay-state">
+        <div class="pay-state-icon muted">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
         </div>
-    }
-    else
-    {
-        <div class="text-center">
-            <h1 class="display-4">订单已过期！</h1>
-            @if (!string.IsNullOrEmpty(Model.RedirectUrl))
-            {
-                <a class="btn btn-primary btn-sm" href="@Model.RedirectUrl">返回</a>
-            }
+        <div class="pay-state-title">订单不存在</div>
+        <div class="pay-state-desc">请检查订单链接是否正确</div>
+    </div>
+}
+else
+{
+    <div class="pay-state">
+        <div class="pay-state-icon danger">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
         </div>
-
-    }
-</div>
+        <div class="pay-state-title">订单已过期</div>
+        <div class="pay-state-desc">本次订单超时未完成支付，如需继续请重新下单</div>
+        @if (!string.IsNullOrEmpty(Model.RedirectUrl))
+        {
+            <a class="btn-back" href="@Model.RedirectUrl">返回商户</a>
+        }
+    </div>
+}
