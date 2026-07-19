@@ -314,6 +314,27 @@ body.pay-page {
     line-height: 1.5;
     color: hsl(var(--foreground));
     letter-spacing: 0.015em;
+    -webkit-user-select: all;
+    -moz-user-select: all;
+    -ms-user-select: all;
+    user-select: all;
+    -webkit-touch-callout: default;
+}
+
+.pay-data-value.clickable {
+    cursor: copy;
+    transition: background 0.15s;
+    padding: 0.25rem 0.375rem;
+    margin: -0.25rem -0.375rem;
+    border-radius: calc(var(--radius) - 4px);
+}
+
+.pay-data-value.clickable:hover {
+    background: hsl(var(--muted));
+}
+
+.pay-data-value.clickable:active {
+    background: hsl(var(--accent));
 }
 
 .pay-data-value.amount {
