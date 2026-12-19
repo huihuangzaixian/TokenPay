@@ -1,579 +1,655 @@
 /* ==========================================================================
-   shadcn-style theme · zinc palette · HSL tokens
+   Clean Crypto Checkout UI
    ========================================================================== */
 :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --success: 142 71% 45%;
-    --warning: 38 92% 50%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --radius: 0.5rem;
+    --pay-bg: #f4f5f7;
+    --pay-surface: #ffffff;
+    --pay-surface-soft: #f7f8fa;
+    --pay-surface-soft-hover: #f0f2f6;
+    --pay-text: #111827;
+    --pay-text-secondary: #64748b;
+    --pay-text-muted: #94a3b8;
+    --pay-brand: #00a35a;
+    --pay-brand-hover: #008f4f;
+    --pay-brand-text: #067f46;
+    --pay-brand-soft: rgba(0, 180, 100, 0.1);
+    --pay-info-bg: #eaf3ff;
+    --pay-info-text: #2563eb;
+    --pay-warning: #f59e0b;
+    --pay-danger: #ef4444;
+    --pay-danger-soft: rgba(239, 68, 68, 0.1);
+    --pay-border: #eef0f4;
+    --pay-divider: #f1f3f6;
+    --pay-track: #e2e8f0;
+    --pay-shadow: 0 2px 24px rgba(15, 23, 42, 0.045);
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --background: 240 10% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 240 10% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 240 10% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 240 5.9% 10%;
-        --secondary: 240 3.7% 15.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 240 3.7% 15.9%;
-        --muted-foreground: 240 5% 64.9%;
-        --accent: 240 3.7% 15.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 240 3.7% 15.9%;
-        --input: 240 3.7% 15.9%;
-        --ring: 240 4.9% 83.9%;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body.pay-page {
+    margin: 0;
+    background: var(--pay-bg);
+    color: var(--pay-text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue",
+                 Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+/* ==========================================================================
+   Main Checkout Card
+   ========================================================================== */
+.pay-wrap {
+    max-width: 500px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.pay-card {
+    background: var(--pay-surface);
+    color: var(--pay-text);
+    box-shadow: var(--pay-shadow);
+    padding: 28px 32px 32px;
+    flex: 1;
+}
+
+@media (min-width: 560px) {
+    .pay-wrap {
+        min-height: 100vh;
+        justify-content: center;
+        padding: 28px 16px;
+    }
+
+    .pay-card {
+        flex: 0 1 auto;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 23, 42, 0.04);
     }
 }
 
 /* ==========================================================================
-   Base layout
+   Header: Amount + Network + Notice & Countdown
    ========================================================================== */
-body.pay-page {
-    background: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-                 "Segoe UI", Roboto, "Helvetica Neue", Arial,
-                 "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-    font-feature-settings: "rlig" 1, "calt" 1;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    min-height: 100vh;
-    padding: 2.5rem 1rem 3rem;
-    line-height: 1.5;
-}
-
-.pay-wrap {
-    max-width: 28rem;
-    margin: 0 auto;
-}
-
-/* ==========================================================================
-   Card
-   ========================================================================== */
-.pay-card {
-    background: hsl(var(--card));
-    color: hsl(var(--card-foreground));
-    border: 1px solid hsl(var(--border));
-    border-radius: calc(var(--radius) + 4px);
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
-    overflow: hidden;
-}
-
-/* Header (flat, no gradient) */
-.pay-header {
-    padding: 1.5rem 1.5rem 1.25rem;
-    border-bottom: 1px solid hsl(var(--border));
-    background: hsl(var(--card));
-}
-
-.pay-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: hsl(var(--muted-foreground));
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 0.625rem;
-}
-
-.pay-brand::before {
-    content: "";
-    width: 0.375rem;
-    height: 0.375rem;
-    background: hsl(var(--primary));
-    border-radius: 9999px;
-}
-
-.pay-amount {
-    font-size: 2.5rem;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: -0.035em;
+.pay-amount-row {
     display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
-    font-variant-numeric: tabular-nums;
-    color: hsl(var(--foreground));
 }
 
-.pay-amount .symbol {
-    font-size: 1rem;
-    font-weight: 500;
-    color: hsl(var(--muted-foreground));
-    letter-spacing: 0;
+.pay-amount-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.22em;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--pay-brand);
+    cursor: pointer;
+    user-select: all;
+    transition: opacity 0.15s ease;
 }
 
-.pay-subtitle {
-    margin-top: 0.25rem;
-    font-size: 0.813rem;
-    color: hsl(var(--muted-foreground));
+.pay-amount-value:hover {
+    opacity: 0.88;
 }
 
-.pay-status {
+.pay-amount-symbol {
+    font-size: inherit;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.pay-copy-icon {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 6px;
+    margin: -6px;
+    border-radius: 8px;
+    color: #b4bcc8;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.25rem 0.625rem 0.25rem 0.5rem;
-    border: 1px solid hsl(var(--border));
-    background: hsl(var(--background));
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    margin-top: 0.875rem;
-    color: hsl(var(--foreground));
-    transition: border-color 0.15s, background 0.15s;
-}
-
-.pay-status .dot {
-    position: relative;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 9999px;
-    background: hsl(var(--warning));
+    justify-content: center;
+    transition: color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
     flex-shrink: 0;
 }
 
-.pay-status .dot::after {
+.pay-copy-icon:hover {
+    color: var(--pay-brand);
+    background: rgba(0, 180, 100, 0.08);
+}
+
+.pay-copy-icon:active {
+    transform: scale(0.92);
+}
+
+.pay-copy-icon.copied {
+    color: var(--pay-brand);
+}
+
+.pay-copy-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.pay-network-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pay-network-label {
+    font-size: 13px;
+    color: var(--pay-text-muted);
+}
+
+.pay-network-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 4px;
+    border-radius: 9999px;
+    background: #f3f5f8;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.pay-network-proto::before {
+    content: "·";
+    margin-right: 6px;
+    color: var(--pay-text-muted);
+    font-weight: 400;
+}
+
+.pay-network-proto:empty {
+    display: none;
+}
+
+.pay-chain-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #ffffff;
+}
+
+.pay-chain-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+/* Notice Pill + Countdown Progress Pill */
+.pay-meta-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pay-notice-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: var(--pay-info-bg);
+    color: var(--pay-info-text);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.pay-notice-pill svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* Countdown badge with SVG live progress border */
+.pay-timer {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 13px;
+    line-height: 1.2;
+    flex-shrink: 0;
+    transition: opacity 0.2s ease;
+}
+
+.pay-timer.invisible {
+    visibility: hidden;
+}
+
+.pay-timer-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.pay-timer-track {
+    fill: none;
+    stroke: var(--pay-track);
+    stroke-width: 1.5;
+}
+
+.pay-timer-progress {
+    fill: none;
+    stroke: var(--pay-brand);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.45s linear, stroke 0.25s ease;
+}
+
+.pay-timer.urgent .pay-timer-progress {
+    stroke: var(--pay-danger);
+}
+
+.pay-timer-label {
+    color: #334155;
+    font-weight: 500;
+    font-size: 12.5px;
+}
+
+.pay-timer-value {
+    color: var(--pay-brand-text);
+    font-weight: 700;
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+.pay-card.is-expired .pay-timer-track {
+    stroke: var(--pay-danger);
+}
+
+.pay-card.is-expired .pay-timer-progress {
+    opacity: 0;
+}
+
+.pay-timer.urgent .pay-timer-value {
+    color: var(--pay-danger);
+}
+
+.pay-timer.paid .pay-timer-progress {
+    stroke: var(--pay-brand);
+}
+
+/* ==========================================================================
+   Order Info Row
+   ========================================================================== */
+.pay-order-row {
+    margin-top: 20px;
+    padding: 18px 0;
+    border-top: 1px solid var(--pay-divider);
+    border-bottom: 1px solid var(--pay-divider);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.pay-order-label {
+    font-size: 14px;
+    color: var(--pay-text-muted);
+    font-weight: 400;
+    flex-shrink: 0;
+}
+
+.pay-order-id {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pay-text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    word-break: break-all;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.pay-order-id:hover {
+    color: var(--pay-brand);
+}
+
+/* ==========================================================================
+   QR Code Section with Centered Coin/Chain Emblem
+   ========================================================================== */
+.pay-qr-section {
+    padding: 26px 0 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.pay-qr-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid var(--pay-border);
+    border-radius: 18px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.035);
+}
+
+.pay-qr-box img {
+    display: block;
+    width: 216px;
+    height: 216px;
+    border-radius: 6px;
+}
+
+/* ==========================================================================
+   Receiving Address Card (Highlighted Prefix & Suffix)
+   ========================================================================== */
+.pay-address-card {
+    background: var(--pay-surface-soft);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 14px 16px 15px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    outline: none;
+}
+
+.pay-address-card:hover {
+    background: var(--pay-surface-soft-hover);
+    border-color: #e6eaf0;
+}
+
+.pay-address-card:focus-visible {
+    border-color: var(--pay-brand);
+    box-shadow: 0 0 0 3px rgba(0, 180, 100, 0.15);
+}
+
+.pay-address-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.pay-address-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--pay-text-muted);
+}
+
+.pay-address-text {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--pay-text);
+    word-break: break-all;
+    letter-spacing: 0.01em;
+    -webkit-user-select: all;
+    user-select: all;
+}
+
+.pay-address-text .addr-edge {
+    color: var(--pay-brand-text);
+    white-space: nowrap;
+}
+
+.pay-address-text .addr-mid {
+    color: var(--pay-text);
+}
+
+/* ==========================================================================
+   Expired mask on QR
+   ========================================================================== */
+.pay-qr-expired {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--pay-danger);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.pay-qr-expired svg {
+    width: 30px;
+    height: 30px;
+}
+
+.pay-card.is-expired .pay-qr-expired {
+    display: flex;
+}
+
+.pay-card.is-expired .pay-address-card {
+    opacity: 0.55;
+}
+
+/* ==========================================================================
+   Tips (network / exchange withdrawal)
+   ========================================================================== */
+.pay-tips {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: #fffaeb;
+    border: 1px solid #fcefc7;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pay-tips li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #7c5a12;
+}
+
+.pay-tips li svg {
+    width: 14px;
+    height: 14px;
+    margin-top: 2.5px;
+    flex-shrink: 0;
+    color: var(--pay-warning);
+}
+
+.pay-tips strong {
+    color: #5c3f06;
+    font-weight: 700;
+}
+
+/* ==========================================================================
+   Live status line
+   ========================================================================== */
+.pay-status-line {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--pay-text-secondary);
+    text-align: center;
+}
+
+.pay-status-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pay-brand);
+    flex-shrink: 0;
+}
+
+.pay-status-dot::after {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: 9999px;
-    background: hsl(var(--warning));
-    opacity: 0.4;
+    border-radius: 50%;
+    background: var(--pay-brand);
     animation: pay-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 @keyframes pay-ping {
     75%, 100% {
-        transform: scale(2.4);
+        transform: scale(2.6);
         opacity: 0;
     }
 }
 
-.pay-status.paid {
-    background: hsl(var(--success) / 0.1);
-    border-color: hsl(var(--success) / 0.25);
-    color: hsl(var(--success));
-}
-
-.pay-status.paid .dot { background: hsl(var(--success)); }
-.pay-status.paid .dot::after { display: none; }
-
-/* ==========================================================================
-   Body
-   ========================================================================== */
-.pay-body {
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-}
-
-/* Countdown */
-.pay-countdown {
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;
-}
-
-.pay-countdown.invisible { visibility: hidden; }
-
-.pay-countdown .unit {
-    background: hsl(var(--secondary));
-    border: 1px solid hsl(var(--border));
-    padding: 0.5rem 0.625rem;
-    border-radius: calc(var(--radius) - 2px);
-    text-align: center;
-    min-width: 2.875rem;
-}
-
-.pay-countdown .unit .num {
-    font-size: 1.125rem;
+.pay-card.is-paid .pay-status-line {
+    color: var(--pay-brand-text);
     font-weight: 600;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    font-family: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
-    color: hsl(var(--foreground));
 }
 
-.pay-countdown .unit .label {
-    font-size: 0.625rem;
-    color: hsl(var(--muted-foreground));
-    margin-top: 0.375rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-weight: 500;
+.pay-card.is-paid .pay-status-dot::after,
+.pay-card.is-expired .pay-status-dot::after {
+    display: none;
 }
 
-/* QR code */
-.pay-qr-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.75rem;
+.pay-card.is-expired .pay-status-dot {
+    background: var(--pay-danger);
 }
 
-.pay-qr {
-    padding: 0.75rem;
-    background: #ffffff;
-    border: 1px solid hsl(var(--border));
-    border-radius: calc(var(--radius) + 2px);
-    text-align: center;
-    line-height: 0;
+.pay-card.is-expired .pay-status-line {
+    color: var(--pay-danger);
 }
 
-.pay-qr img {
-    display: block;
-    width: 200px;
-    height: 200px;
-    border-radius: calc(var(--radius) - 4px);
+/* Card entrance */
+@keyframes pay-rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.pay-chain-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.25rem 0.625rem;
-    border: 1px solid hsl(var(--border));
-    background: hsl(var(--muted));
-    color: hsl(var(--muted-foreground));
-    font-size: 0.7rem;
-    font-weight: 500;
-    border-radius: 9999px;
-    letter-spacing: 0.02em;
+.pay-card,
+.pay-state {
+    animation: pay-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pay-card,
+    .pay-state,
+    .pay-status-dot::after {
+        animation: none;
+    }
 }
 
 /* ==========================================================================
-   Data card (prominent amount / address)
-   ========================================================================== */
-.pay-data {
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
-    background: hsl(var(--card));
-    padding: 0.875rem 1rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    transition: border-color 0.15s;
-}
-
-.pay-data:hover {
-    border-color: hsl(var(--muted-foreground) / 0.3);
-}
-
-.pay-data-header {
-    font-size: 0.7rem;
-    color: hsl(var(--muted-foreground));
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-}
-
-.pay-data-header svg {
-    width: 0.75rem;
-    height: 0.75rem;
-    opacity: 0.7;
-}
-
-.pay-data-value {
-    font-family: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    word-break: break-all;
-    line-height: 1.5;
-    color: hsl(var(--foreground));
-    letter-spacing: 0.015em;
-    -webkit-user-select: all;
-    -moz-user-select: all;
-    -ms-user-select: all;
-    user-select: all;
-    -webkit-touch-callout: default;
-}
-
-.pay-data-value.clickable {
-    cursor: copy;
-    transition: background 0.15s;
-    padding: 0.25rem 0.375rem;
-    margin: -0.25rem -0.375rem;
-    border-radius: calc(var(--radius) - 4px);
-}
-
-.pay-data-value.clickable:hover {
-    background: hsl(var(--muted));
-}
-
-.pay-data-value.clickable:active {
-    background: hsl(var(--accent));
-}
-
-.pay-data-value.amount {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    font-variant-numeric: tabular-nums;
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    line-height: 1.1;
-}
-
-.pay-data-value.amount .symbol {
-    font-size: 0.875rem;
-    color: hsl(var(--muted-foreground));
-    font-weight: 500;
-    letter-spacing: 0;
-}
-
-.pay-data .copy-btn {
-    margin-top: 0.375rem;
-    width: 100%;
-    height: 2.25rem;
-    background: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-    border: 1px solid hsl(var(--primary));
-    border-radius: calc(var(--radius) - 2px);
-    font-size: 0.813rem;
-    font-weight: 500;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    transition: opacity 0.15s, background 0.15s;
-    line-height: 1;
-    font-family: inherit;
-}
-
-.pay-data .copy-btn:hover {
-    opacity: 0.9;
-}
-
-.pay-data .copy-btn:active {
-    opacity: 0.8;
-}
-
-.pay-data .copy-btn:focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
-}
-
-.pay-data .copy-btn svg {
-    width: 0.875rem;
-    height: 0.875rem;
-    flex-shrink: 0;
-}
-
-/* Alert / warning */
-.pay-warning {
-    background: hsl(var(--background));
-    border: 1px solid hsl(var(--border));
-    color: hsl(var(--foreground));
-    padding: 0.75rem 0.875rem;
-    border-radius: var(--radius);
-    font-size: 0.813rem;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.625rem;
-    line-height: 1.5;
-}
-
-.pay-warning .icon {
-    flex-shrink: 0;
-    margin-top: 0.0625rem;
-    color: hsl(var(--warning));
-}
-
-/* Info list (bordered container with dividers) */
-.pay-info-list {
-    border: 1px solid hsl(var(--border));
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: hsl(var(--card));
-}
-
-.pay-info-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 0.875rem;
-    border-bottom: 1px solid hsl(var(--border));
-    font-size: 0.813rem;
-    min-height: 3rem;
-}
-
-.pay-info-item:last-child {
-    border-bottom: 0;
-}
-
-.pay-info-item .label {
-    color: hsl(var(--muted-foreground));
-    font-size: 0.75rem;
-    flex-shrink: 0;
-    min-width: 3.75rem;
-    font-weight: 500;
-}
-
-.pay-info-item .value {
-    flex: 1;
-    font-weight: 500;
-    word-break: break-all;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    font-family: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
-    font-size: 0.75rem;
-    color: hsl(var(--foreground));
-    line-height: 1.5;
-}
-
-.pay-info-item .value.amount {
-    font-size: 0.875rem;
-    font-weight: 600;
-    font-family: ui-sans-serif, system-ui, sans-serif;
-}
-
-.pay-info-item .copy-btn {
-    border: 1px solid hsl(var(--border));
-    background: hsl(var(--background));
-    color: hsl(var(--foreground));
-    padding: 0 0.625rem;
-    border-radius: calc(var(--radius) - 2px);
-    font-size: 0.75rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-    flex-shrink: 0;
-    height: 1.75rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    line-height: 1;
-}
-
-.pay-info-item .copy-btn:hover {
-    background: hsl(var(--accent));
-    color: hsl(var(--accent-foreground));
-}
-
-.pay-info-item .copy-btn:focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
-}
-
-/* Footer */
-.pay-footer {
-    text-align: center;
-    font-size: 0.75rem;
-    color: hsl(var(--muted-foreground));
-    margin-top: 1.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-}
-
-/* ==========================================================================
-   Toast (Sonner-inspired)
+   Toast Notification
    ========================================================================== */
 .pay-toast-container {
     position: fixed;
-    top: 1rem;
-    right: 1rem;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 9999;
     pointer-events: none;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    align-items: flex-end;
+    gap: 8px;
+    align-items: center;
 }
 
 .pay-toast {
-    background: hsl(var(--card));
-    color: hsl(var(--card-foreground));
-    border: 1px solid hsl(var(--border));
-    padding: 0.75rem 1rem;
-    border-radius: var(--radius);
-    font-size: 0.813rem;
+    background: #ffffff;
+    color: var(--pay-text);
+    border: 1px solid var(--pay-border);
+    padding: 10px 16px;
+    border-radius: 9999px;
+    font-size: 13px;
     font-weight: 500;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.08),
-                0 4px 6px -4px rgb(0 0 0 / 0.08);
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12),
+                0 4px 10px -4px rgba(15, 23, 42, 0.06);
     opacity: 0;
-    transform: translateX(120%);
-    transition: transform 0.25s ease, opacity 0.25s ease;
+    transform: translateY(-10px) scale(0.96);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
     pointer-events: auto;
-    max-width: 22rem;
-    min-width: 12rem;
-    display: flex;
+    max-width: calc(100vw - 32px);
+    display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 8px;
     line-height: 1.25;
+    white-space: nowrap;
 }
 
 .pay-toast.show {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0) scale(1);
 }
 
 .pay-toast::before {
     content: "";
-    width: 1rem;
-    height: 1rem;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
-    background-color: hsl(var(--muted-foreground));
+    background-color: var(--pay-text-muted);
     -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>") center/contain no-repeat;
             mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>") center/contain no-repeat;
 }
 
 .pay-toast.success::before {
-    background-color: hsl(var(--success));
-    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='9 12 11 14 15 10'/></svg>") center/contain no-repeat;
-            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='9 12 11 14 15 10'/></svg>") center/contain no-repeat;
+    background-color: var(--pay-brand);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='8.5 12.5 11 15 16 9.5'/></svg>") center/contain no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='8.5 12.5 11 15 16 9.5'/></svg>") center/contain no-repeat;
 }
 
 .pay-toast.error::before {
-    background-color: hsl(var(--destructive));
+    background-color: var(--pay-danger);
     -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='15' y1='9' x2='9' y2='15'/><line x1='9' y1='9' x2='15' y2='15'/></svg>") center/contain no-repeat;
             mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><line x1='15' y1='9' x2='9' y2='15'/><line x1='9' y1='9' x2='15' y2='15'/></svg>") center/contain no-repeat;
 }
 
 /* ==========================================================================
-   Paid overlay
+   Paid Success Overlay
    ========================================================================== */
 .pay-overlay {
     position: fixed;
     inset: 0;
-    background: hsl(240 10% 3.9% / 0.55);
+    background: rgba(15, 23, 42, 0.42);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     display: flex;
@@ -582,132 +658,187 @@ body.pay-page {
     z-index: 9998;
     opacity: 0;
     transition: opacity 0.2s ease;
-    padding: 1rem;
+    padding: 16px;
 }
 
-.pay-overlay.show { opacity: 1; }
+.pay-overlay.show {
+    opacity: 1;
+}
 
 .pay-overlay-card {
-    background: hsl(var(--card));
-    color: hsl(var(--card-foreground));
-    border: 1px solid hsl(var(--border));
-    padding: 2rem 1.5rem 1.75rem;
-    border-radius: calc(var(--radius) + 4px);
+    background: #ffffff;
+    color: var(--pay-text);
+    border: 1px solid var(--pay-border);
+    padding: 32px 24px 28px;
+    border-radius: 16px;
     text-align: center;
-    max-width: 20rem;
+    max-width: 320px;
     width: 100%;
-    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
-    transform: scale(0.96);
+    box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.22);
+    transform: scale(0.95);
     transition: transform 0.2s ease;
 }
 
-.pay-overlay.show .pay-overlay-card { transform: scale(1); }
+.pay-overlay.show .pay-overlay-card {
+    transform: scale(1);
+}
 
 .pay-overlay-icon {
-    width: 3rem;
-    height: 3rem;
-    margin: 0 auto 1rem;
-    background: hsl(var(--success) / 0.12);
-    color: hsl(var(--success));
-    border-radius: 9999px;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    background: var(--pay-brand-soft);
+    color: var(--pay-brand);
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .pay-overlay-title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: 0.375rem;
-    letter-spacing: -0.01em;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--pay-text);
 }
 
 .pay-overlay-desc {
-    font-size: 0.813rem;
-    color: hsl(var(--muted-foreground));
+    font-size: 13.5px;
+    color: var(--pay-text-secondary);
 }
 
 /* ==========================================================================
-   State pages (Order expired / not found)
+   State Pages (Order Expired / Order Not Found)
    ========================================================================== */
+.pay-state-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
 .pay-state {
-    max-width: 24rem;
-    margin: 4rem auto 0;
-    background: hsl(var(--card));
-    color: hsl(var(--card-foreground));
-    border: 1px solid hsl(var(--border));
-    border-radius: calc(var(--radius) + 4px);
-    padding: 2rem 1.5rem 1.75rem;
+    max-width: 400px;
+    width: 100%;
+    margin: 0 auto;
+    background: #ffffff;
+    color: var(--pay-text);
+    border: 1px solid rgba(15, 23, 42, 0.04);
+    border-radius: 16px;
+    padding: 36px 28px 32px;
     text-align: center;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04);
+    box-shadow: var(--pay-shadow);
 }
 
 .pay-state-icon {
-    width: 3rem;
-    height: 3rem;
-    margin: 0 auto 1rem;
-    border-radius: 9999px;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
 .pay-state-icon.muted {
-    background: hsl(var(--muted));
-    color: hsl(var(--muted-foreground));
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.pay-state-icon.success {
+    background: var(--pay-brand-soft);
+    color: var(--pay-brand);
 }
 
 .pay-state-icon.danger {
-    background: hsl(var(--destructive) / 0.1);
-    color: hsl(var(--destructive));
+    background: var(--pay-danger-soft);
+    color: var(--pay-danger);
 }
 
 .pay-state-title {
-    font-size: 1.125rem;
-    font-weight: 600;
-    margin-bottom: 0.375rem;
-    letter-spacing: -0.01em;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--pay-text);
 }
 
 .pay-state-desc {
-    font-size: 0.875rem;
-    color: hsl(var(--muted-foreground));
-    margin-bottom: 1.25rem;
+    font-size: 14px;
+    color: var(--pay-text-secondary);
+    margin-bottom: 22px;
+    line-height: 1.55;
+}
+
+.pay-state-desc:last-child {
+    margin-bottom: 0;
 }
 
 .pay-state .btn-back {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 1rem;
-    height: 2.25rem;
-    background: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-    border-radius: var(--radius);
-    font-size: 0.875rem;
-    font-weight: 500;
+    padding: 0 22px;
+    height: 40px;
+    background: var(--pay-brand);
+    color: #ffffff;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
     text-decoration: none;
-    transition: opacity 0.15s;
+    transition: background-color 0.15s ease, transform 0.12s ease;
     border: 0;
 }
 
 .pay-state .btn-back:hover {
-    opacity: 0.9;
-    color: hsl(var(--primary-foreground));
+    background: var(--pay-brand-hover);
+    color: #ffffff;
+}
+
+.pay-state .btn-back:active {
+    transform: scale(0.98);
 }
 
 /* ==========================================================================
-   Responsive
+   Responsive (Mobile)
    ========================================================================== */
-@media (max-width: 480px) {
-    body.pay-page { padding: 1rem 0.75rem 2rem; }
-    .pay-header { padding: 1.25rem; }
-    .pay-amount { font-size: 2rem; }
-    .pay-data-value.amount { font-size: 1.75rem; }
-    .pay-body { padding: 1.25rem; gap: 1rem; }
-    .pay-qr img { width: 176px; height: 176px; }
-    .pay-toast-container { right: 0.75rem; top: 0.75rem; left: 0.75rem; align-items: stretch; }
-    .pay-toast { max-width: none; min-width: 0; }
-    .pay-info-item { flex-wrap: wrap; }
-    .pay-info-item .value { text-align: left; }
+@media (max-width: 559px) {
+    .pay-card {
+        padding: 22px 18px 26px;
+    }
+
+    .pay-amount-value {
+        font-size: 30px;
+    }
+
+    .pay-meta-row {
+        gap: 8px;
+    }
+
+    .pay-notice-pill {
+        font-size: 12px;
+        padding: 5px 10px;
+    }
+
+    .pay-timer {
+        padding: 6px 10px;
+    }
+
+    .pay-qr-section {
+        padding: 22px 0 24px;
+    }
+
+    .pay-qr-box {
+        padding: 12px;
+    }
+
+    .pay-qr-box img {
+        width: 196px;
+        height: 196px;
+    }
+
+    .pay-address-text {
+        font-size: 13px;
+        letter-spacing: 0;
+    }
 }

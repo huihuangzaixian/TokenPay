@@ -6,25 +6,29 @@
 @model TokenPay.Domains.TokenOrders
 @if (Model == null)
 {
-    <div class="pay-state">
-        <div class="pay-state-icon muted">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    <div class="pay-state-wrap">
+        <div class="pay-state">
+            <div class="pay-state-icon muted">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </div>
+            <div class="pay-state-title">Order does not exist</div>
+            <div class="pay-state-desc">Please verify the order link is correct</div>
         </div>
-        <div class="pay-state-title">Order does not exist</div>
-        <div class="pay-state-desc">Please verify the order link is correct</div>
     </div>
 }
 else
 {
-    <div class="pay-state">
-        <div class="pay-state-icon danger">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+    <div class="pay-state-wrap">
+        <div class="pay-state">
+            <div class="pay-state-icon danger">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div class="pay-state-title">Order has expired</div>
+            <div class="pay-state-desc">Payment window closed. Please create a new order to continue.</div>
+            @if (!string.IsNullOrEmpty(Model.RedirectUrl))
+            {
+                <a class="btn-back" href="@Model.RedirectUrl">Back to merchant</a>
+            }
         </div>
-        <div class="pay-state-title">Order has expired</div>
-        <div class="pay-state-desc">Payment window closed. Please create a new order to continue.</div>
-        @if (!string.IsNullOrEmpty(Model.RedirectUrl))
-        {
-            <a class="btn-back" href="@Model.RedirectUrl">Back to merchant</a>
-        }
     </div>
 }

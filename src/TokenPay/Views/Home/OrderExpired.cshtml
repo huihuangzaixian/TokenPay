@@ -6,25 +6,29 @@
 @model TokenPay.Domains.TokenOrders
 @if (Model == null)
 {
-    <div class="pay-state">
-        <div class="pay-state-icon muted">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    <div class="pay-state-wrap">
+        <div class="pay-state">
+            <div class="pay-state-icon muted">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </div>
+            <div class="pay-state-title">订单不存在</div>
+            <div class="pay-state-desc">请检查订单链接是否正确</div>
         </div>
-        <div class="pay-state-title">订单不存在</div>
-        <div class="pay-state-desc">请检查订单链接是否正确</div>
     </div>
 }
 else
 {
-    <div class="pay-state">
-        <div class="pay-state-icon danger">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+    <div class="pay-state-wrap">
+        <div class="pay-state">
+            <div class="pay-state-icon danger">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </div>
+            <div class="pay-state-title">订单已过期</div>
+            <div class="pay-state-desc">本次订单超时未完成支付，如需继续请重新下单</div>
+            @if (!string.IsNullOrEmpty(Model.RedirectUrl))
+            {
+                <a class="btn-back" href="@Model.RedirectUrl">返回商户</a>
+            }
         </div>
-        <div class="pay-state-title">订单已过期</div>
-        <div class="pay-state-desc">本次订单超时未完成支付，如需继续请重新下单</div>
-        @if (!string.IsNullOrEmpty(Model.RedirectUrl))
-        {
-            <a class="btn-back" href="@Model.RedirectUrl">返回商户</a>
-        }
     </div>
 }

@@ -1,14 +1,18 @@
 @{
     var bodyClass = ViewData["BodyClass"] as string;
+    var isPayPage = bodyClass != null && bodyClass.Contains("pay-page");
 }<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#6366f1" />
+    <meta name="theme-color" content="#f4f5f7" />
     <meta name="referrer" content="no-referrer" />
-    <title>@ViewData["Title"] - TokenPay支付中心</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"]</title>
+    @if (!isPayPage)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pay.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TokenPay.styles.css" asp-append-version="true" />
@@ -22,8 +26,11 @@
     </div>
     <div class="pay-toast-container" id="payToastContainer"></div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/lib/clipboard/dist/clipboard.min.js"></script>
+    @if (!isPayPage)
+    {
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/lib/clipboard/dist/clipboard.min.js"></script>
+    }
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

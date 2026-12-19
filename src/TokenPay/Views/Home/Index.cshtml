@@ -1,7 +1,14 @@
 ﻿@{
     ViewData["Title"] = "首页";
+    ViewData["BodyClass"] = "pay-page";
 }
 
-<div class="row align-items-center h-100 text-center">
-    <h1 class="display-4 text-success">服务正常运行中...</h1>
+<div class="pay-state-wrap">
+    <div class="pay-state">
+        <div class="pay-state-icon success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div class="pay-state-title">服务正常运行中...</div>
+        <div class="pay-state-desc">支付服务已就绪</div>
+    </div>
 </div>

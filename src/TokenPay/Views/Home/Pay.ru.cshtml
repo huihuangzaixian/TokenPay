@@ -1,8 +1,14 @@
 @{
-    ViewData["Title"] = "Оплата";
     ViewData["BodyClass"] = "pay-page";
     var Now = DateTime.Now.ToUniversalTime();
     var ExpireTime = ViewData.ContainsKey("ExpireTime") ? Convert.ToDateTime(ViewData["ExpireTime"]).ToUniversalTime() : Now;
+    var displayAmount = Model == null ? "" : Model.Amount.ToString("0.########");
+    var symbol = Model == null ? "" : Model.Currency.ToCurrency(chain);
+    var chainName = Model == null ? "" : Model.Currency.ToBlockchainEnglishName(chain);
+    var chainEn = Model == null ? "" : Model.Currency.ToBlockchainEnglishName(chain);
+    var currencySuffix = Model == null ? "" : Model.Currency.ToCurrency(chain, true);
+    var protocol = currencySuffix.Contains('-') ? currencySuffix.Substring(currencySuffix.LastIndexOf('-') + 1) : "";
+    ViewData["Title"] = Model == null ? "Оплата" : $"Оплата {displayAmount} {symbol}";
 }
 @using TokenPay.Domains;
 @using TokenPay.Extensions
@@ -11,129 +17,156 @@
 @inject List<EVMChain> chain
 @if (Model == null)
 {
-    <div class="pay-state">
-        <div class="pay-state-icon muted">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    <div class="pay-state-wrap">
+        <div class="pay-state">
+            <div class="pay-state-icon muted">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </div>
+            <div class="pay-state-title">Заказ не найден</div>
+            <div class="pay-state-desc">Проверьте правильность ссылки заказа</div>
         </div>
-        <div class="pay-state-title">Заказ не найден</div>
-        <div class="pay-state-desc">Проверьте правильность ссылки заказа</div>
     </div>
 }
 else
 {
     <div class="pay-wrap">
-        <div class="pay-card">
-            <div class="pay-header">
-                <div class="pay-brand">TokenPay · Криптоплатёж</div>
-                <div class="pay-amount">
-                    <span>@Model.Amount</span>
-                    <span class="symbol">@Model.Currency.ToCurrency(chain)</span>
+        <div class="pay-card" id="payCard">
+            <div class="pay-amount-row">
+                <span class="pay-amount-value" data-clipboard-text="@Model.Amount" role="button" tabindex="0" title="Нажмите чтобы скопировать сумму">
+                    <span>@displayAmount</span>
+                    <span class="pay-amount-symbol">@symbol</span>
+                </span>
+                <button class="pay-copy-icon" data-clipboard-text="@Model.Amount" type="button" aria-label="Копировать сумму" title="Копировать сумму">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </button>
+            </div>
+
+            <div class="pay-network-row">
+                <span class="pay-network-label">Сеть</span>
+                <span class="pay-network-chip">
+                    <span class="pay-chain-icon" data-chain="@chainEn" aria-hidden="true"></span>
+                    <span>@chainName</span>
+                    <span class="pay-network-proto">@protocol</span>
+                </span>
+            </div>
+
+            <div class="pay-meta-row">
+                <div class="pay-notice-pill">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-11.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM9.25 9.25a.75.75 0 0 1 1.5 0v4.5a.75.75 0 0 1-1.5 0v-4.5Z" clip-rule="evenodd" /></svg>
+                    <span>Оплатите точную сумму</span>
                 </div>
-                <div class="pay-subtitle">@Model.Currency.ToBlockchainEnglishName(chain) · @Model.Currency.ToCurrency(chain, true)</div>
-                <div class="pay-status" id="payStatus">
-                    <span class="dot"></span>
-                    <span id="payStatusText">Ожидание оплаты</span>
+
+                <div class="pay-timer invisible" id="payCountdown">
+                    <svg class="pay-timer-svg" aria-hidden="true">
+                        <path class="pay-timer-track"></path>
+                        <path class="pay-timer-progress"></path>
+                    </svg>
+                    <span class="pay-timer-label">Истекает</span>
+                    <span class="pay-timer-value" id="payCountdownText">00:00:00</span>
                 </div>
             </div>
-            <div class="pay-body">
-                <div class="pay-countdown invisible" id="payCountdown">
-                    <div class="unit"><div class="num" id="day_show">0</div><div class="label">ДН</div></div>
-                    <div class="unit"><div class="num" id="hour_show">00</div><div class="label">ЧАС</div></div>
-                    <div class="unit"><div class="num" id="minute_show">00</div><div class="label">МИН</div></div>
-                    <div class="unit"><div class="num" id="second_show">00</div><div class="label">СЕК</div></div>
-                </div>
 
-                <div class="pay-qr-section">
-                    <div class="pay-qr">
-                        <img src="data:image/png;base64,@ViewData["QrCode"]" alt="QR-код">
-                    </div>
-                    <div class="pay-chain-tag">@Model.Currency.ToBlockchainEnglishName(chain) · @Model.Currency.ToCurrency(chain)</div>
-                </div>
+            <div class="pay-order-row">
+                <span class="pay-order-label">Номер заказа</span>
+                <span class="pay-order-id" data-clipboard-text="@Model.OutOrderId" title="Нажмите чтобы скопировать">@Model.OutOrderId</span>
+            </div>
 
-                <div class="pay-data">
-                    <div class="pay-data-header">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                        <span>Сумма</span>
+            <div class="pay-qr-section">
+                <div class="pay-qr-box">
+                    <img src="data:image/png;base64,@ViewData["QrCode"]" alt="QR-код" />
+                    <div class="pay-qr-expired" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span>Срок истёк</span>
                     </div>
-                    <div class="pay-data-value amount">
-                        <span>@Model.Amount</span>
-                        <span class="symbol">@Model.Currency.ToCurrency(chain)</span>
-                    </div>
-                    <button class="copy-btn btn" data-clipboard-text="@Model.Amount" type="button">
+                </div>
+            </div>
+
+            <div class="pay-address-card" id="Token" data-clipboard-text="@Model.ToAddress" role="button" tabindex="0" title="Нажмите чтобы скопировать">
+                <div class="pay-address-header">
+                    <span class="pay-address-label">Адрес получения</span>
+                    <span class="pay-copy-icon" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                        <span>Копировать сумму</span>
-                    </button>
+                    </span>
                 </div>
+                <div class="pay-address-text" data-raw-address="@Model.ToAddress">@Model.ToAddress</div>
+            </div>
 
-                <div class="pay-data">
-                    <div class="pay-data-header">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
-                        <span>Адрес</span>
-                    </div>
-                    <div class="pay-data-value clickable" id="Token" data-clipboard-text="@Model.ToAddress" role="button" tabindex="0" title="Нажмите чтобы скопировать">@Model.ToAddress</div>
-                    <button class="copy-btn btn" data-clipboard-text="@Model.ToAddress" type="button">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                        <span>Копировать адрес</span>
-                    </button>
-                </div>
+            <ul class="pay-tips">
+                <li>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd" /></svg>
+                    <span>Отправляйте только через сеть <strong>@chainName</strong>. Переводы из других сетей не будут зачислены</span>
+                </li>
+                <li>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd" /></svg>
+                    <span>При выводе с биржи убедитесь, что <strong>сумма зачисления</strong> совпадает точно; комиссию добавьте сверху</span>
+                </li>
+            </ul>
 
-                <div class="pay-warning">
-                    <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <div>Внимательно проверьте блокчейн и валюту, чтобы избежать потери активов.</div>
-                </div>
-
-                <div class="pay-info-list">
-                    <div class="pay-info-item">
-                        <span class="label">Номер</span>
-                        <span class="value">@Model.OutOrderId</span>
-                    </div>
-                    <div class="pay-info-item">
-                        <span class="label">Истекает</span>
-                        <span class="value">@ExpireTime.ToString("yyyy-MM-dd HH:mm:ss \"GMT\"zzz")</span>
-                    </div>
-                </div>
+            <div class="pay-status-line" id="payStatusLine">
+                <span class="pay-status-dot"></span>
+                <span id="payStatusText">Ожидание оплаты, подтверждение произойдёт автоматически</span>
             </div>
         </div>
-        <div class="pay-footer">Powered by TokenPay · Безопасно · Децентрализовано</div>
     </div>
 
     @section Scripts {
         <script>
-            window.PayI18n = { copied: 'Скопировано в буфер обмена', copyFailed: 'Не удалось скопировать. Удерживайте адрес чтобы скопировать вручную' };
+            window.PayI18n = {
+                copied: 'Скопировано в буфер обмена',
+                copyFailed: 'Не удалось скопировать. Удерживайте адрес чтобы скопировать вручную',
+                dayUnit: 'д ',
+                statusPaid: 'Оплата получена, заказ подтверждён',
+                statusExpired: 'Время истекло, создайте новый заказ',
+                paidTitle: 'Оплата успешна',
+                paidRedirect: 'Заказ подтверждён, перенаправление...',
+                paidDone: 'Заказ подтверждён, страницу можно закрыть'
+            };
             (function () {
+                var StartTime = new Date('@Model.CreateTime.ToUniversalTime().ToString("yyyy/MM/dd HH:mm:ss")');
                 var EndTime = new Date('@ExpireTime.ToUniversalTime().ToString("yyyy/MM/dd HH:mm:ss")');
+                var cardEl = document.getElementById('payCard');
                 var countdownEl = document.getElementById('payCountdown');
-                var dayEl = document.getElementById('day_show');
-                var hourEl = document.getElementById('hour_show');
-                var minEl = document.getElementById('minute_show');
-                var secEl = document.getElementById('second_show');
+                var countdownTextEl = document.getElementById('payCountdownText');
+                var statusTextEl = document.getElementById('payStatusText');
+                var timerBorder = window.PayInitTimerBorder ? window.PayInitTimerBorder(countdownEl) : { setProgress: function () {}, relayout: function () {} };
+                var totalSeconds = (EndTime - StartTime) / 1000;
+                var i18n = window.PayI18n;
 
                 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
                 function updateCountdown() {
+                    if (cardEl.classList.contains('is-paid')) return;
                     var diff = (EndTime - new Date(new Date().toISOString().replace('T', ' ').replace('Z', ''))) / 1000;
                     if (diff <= 0) {
-                        countdownEl.classList.add('invisible');
+                        countdownEl.classList.remove('invisible');
+                        countdownEl.classList.add('urgent');
+                        countdownTextEl.textContent = '00:00:00';
+                        timerBorder.setProgress(0);
+                        cardEl.classList.add('is-expired');
+                        statusTextEl.textContent = i18n.statusExpired;
                         return;
                     }
+                    if (!totalSeconds || totalSeconds < diff) {
+                        totalSeconds = diff;
+                    }
                     countdownEl.classList.remove('invisible');
+                    countdownEl.classList.toggle('urgent', diff <= 120);
                     var d = Math.floor(diff / 86400);
                     var h = Math.floor(diff / 3600) - d * 24;
                     var m = Math.floor(diff / 60) - d * 1440 - h * 60;
                     var s = Math.floor(diff) - d * 86400 - h * 3600 - m * 60;
-                    dayEl.textContent = d;
-                    hourEl.textContent = pad(h);
-                    minEl.textContent = pad(m);
-                    secEl.textContent = pad(s);
+                    countdownTextEl.textContent = (d > 0 ? d + i18n.dayUnit : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+                    timerBorder.relayout();
+                    timerBorder.setProgress(diff / totalSeconds);
                 }
 
-                function showPaidOverlay() {
+                function showPaidOverlay(hasRedirect) {
                     var overlay = document.createElement('div');
                     overlay.className = 'pay-overlay';
                     overlay.innerHTML = '<div class="pay-overlay-card">'
-                        + '<div class="pay-overlay-icon"><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
-                        + '<div class="pay-overlay-title">Оплата успешна</div>'
-                        + '<div class="pay-overlay-desc">Заказ подтверждён, перенаправление...</div>'
+                        + '<div class="pay-overlay-icon"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>'
+                        + '<div class="pay-overlay-title">' + i18n.paidTitle + '</div>'
+                        + '<div class="pay-overlay-desc">' + (hasRedirect ? i18n.paidRedirect : i18n.paidDone) + '</div>'
                         + '</div>';
                     document.body.appendChild(overlay);
                     requestAnimationFrame(function () { overlay.classList.add('show'); });
@@ -150,11 +183,11 @@ else
                             location.reload();
                         } else if (x === 'Paid') {
                             clearInterval(checkTimer);
-                            var statusEl = document.getElementById('payStatus');
-                            var textEl = document.getElementById('payStatusText');
-                            if (statusEl) statusEl.classList.add('paid');
-                            if (textEl) textEl.textContent = 'Оплачено';
-                            showPaidOverlay();
+                            cardEl.classList.remove('is-expired');
+                            cardEl.classList.add('is-paid');
+                            countdownEl.classList.add('paid');
+                            statusTextEl.textContent = i18n.statusPaid;
+                            showPaidOverlay(!!redirectUrl);
                             setTimeout(function () {
                                 if (redirectUrl) location.href = redirectUrl;
                             }, 1500);
