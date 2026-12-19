@@ -4,6 +4,15 @@ on:
   push:
     tags:
       - v*
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and attach assets to (e.g. v1.0.2)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -13,80 +22,60 @@ jobs:
       run:
         working-directory: ./src
     steps:
-    - uses: actions/checkout@v4
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v4
-      with:
-        dotnet-version: 8.0.x
-    - name: Publish
-      run: |
-          TAG_NAME=${{ github.ref_name }}
-          VERSION=${TAG_NAME#v}
+      - name: Determine target tag
+        id: meta
+        working-directory: .
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG_NAME="${{ inputs.tag }}"
+          else
+            TAG_NAME="${{ github.ref_name }}"
+          fi
+          VERSION="${TAG_NAME#v}"
+          echo "tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Building tag=${TAG_NAME}, version=${VERSION}"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Verify Razor Views Compilation
+        run: |
+          dotnet build TokenPay/TokenPay.csproj -c Release -p:RazorCompileOnBuild=true -o /tmp/razor-check
+
+      - name: Publish
+        shell: bash
+        run: |
+          TAG_NAME="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
           echo "Version is $VERSION"
           dotnet publish -c Release -p:Version=$VERSION -r linux-x64 --self-contained -p:PublishTrimmed=true -p:PublishSingleFile=true -o app/linux-x64
           dotnet publish -c Release -p:Version=$VERSION -r win-x64 --self-contained -p:PublishTrimmed=true -p:PublishSingleFile=true -o app/win-x64
           dotnet publish -c Release -p:Version=$VERSION -r linux-arm64 --self-contained -p:PublishTrimmed=true -p:PublishSingleFile=true -o app/linux-arm64
           cd app
           find . -type f -name 'appsettings.Example.json' -execdir mv {} appsettings.json \;
-          find . -maxdepth 1 -type d ! -name '.' | xargs -I {} sh -c 'cd "{}" && zip -r "../${{ github.event.repository.name }}-${{ github.ref_name }}-$(basename {}).zip" *'
-          find . -maxdepth 1 -type d ! -name '.' -exec rm -rf {} +
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: app
-        if-no-files-found: error
-        path: ${{ github.workspace }}/src/app
+          for dir in linux-x64 win-x64 linux-arm64; do
+            (cd "$dir" && zip -r "../${{ github.event.repository.name }}-${TAG_NAME}-${dir}.zip" .)
+            rm -rf "$dir"
+          done
+          ls -lh *.zip
 
-  create_release:
-    name: Create Release
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: app
-          path: app
-          
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: Upload Release Assets
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: ${{ github.event.repository.name }} ${{ github.ref }}
-          draft: true
-          prerelease: false
-
-      - name: Upload ZIP files to Release
-        id: upload_zip
-        uses: actions/github-script@v3
-        with:
-          github-token: ${{secrets.GITHUB_TOKEN}}
-          script: |
-            const path = require('path');
-            const fs = require('fs');
-            const release_id = '${{ steps.create_release.outputs.id }}';
-            for (let file of await fs.readdirSync('app/')) {
-              if (path.extname(file) === '.zip') {
-                console.log('uploadReleaseAsset', file);
-                await github.repos.uploadReleaseAsset({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  release_id: release_id,
-                  name: file,
-                  data: await fs.readFileSync(`app/${file}`)
-                });
-              }
-            }
-
-  cleanup:
-    name: Cleanup
-    needs: create_release
-    runs-on: ubuntu-latest
-    steps:
-      - name: Remove artifacts
-        uses: geekyeggo/delete-artifact@v5
-        with:
-          name: "*"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${{ steps.meta.outputs.tag }}"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release $TAG_NAME already exists; uploading assets with --clobber"
+            gh release upload "$TAG_NAME" app/*.zip --clobber
+          else
+            echo "Creating draft release $TAG_NAME with assets"
+            gh release create "$TAG_NAME" app/*.zip --title "${{ github.event.repository.name }} $TAG_NAME" --draft --generate-notes
+          fi
