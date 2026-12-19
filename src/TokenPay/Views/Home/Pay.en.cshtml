@@ -74,10 +74,6 @@ else
             <div class="pay-qr-section">
                 <div class="pay-qr-box">
                     <img src="data:image/png;base64,@ViewData["QrCode"]" alt="Receive address QR" />
-                    <div class="pay-qr-expired" aria-hidden="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                        <span>Order expired</span>
-                    </div>
                 </div>
             </div>
 
@@ -117,6 +113,10 @@ else
                 dayUnit: 'd ',
                 statusPaid: 'Payment received, order confirmed',
                 statusExpired: 'Order timed out, please create a new order',
+                expiredTitle: 'Payment Expired',
+                expiredDesc1: 'Sorry, the payment time has expired.',
+                expiredDesc2: 'Please initiate a new payment.',
+                expiredBtn: 'Return to Merchant',
                 paidTitle: 'Payment Successful',
                 paidRedirect: 'Order confirmed, redirecting...',
                 paidDone: 'Order confirmed, you can close this page'
@@ -124,6 +124,7 @@ else
             (function () {
                 var StartTime = new Date('@Model.CreateTime.ToUniversalTime().ToString("yyyy/MM/dd HH:mm:ss")');
                 var EndTime = new Date('@ExpireTime.ToUniversalTime().ToString("yyyy/MM/dd HH:mm:ss")');
+                var redirectUrl = "@(Model?.RedirectUrl)";
                 var cardEl = document.getElementById('payCard');
                 var countdownEl = document.getElementById('payCountdown');
                 var countdownTextEl = document.getElementById('payCountdownText');
@@ -131,8 +132,30 @@ else
                 var timerBorder = window.PayInitTimerBorder ? window.PayInitTimerBorder(countdownEl) : { setProgress: function () {}, relayout: function () {} };
                 var totalSeconds = (EndTime - StartTime) / 1000;
                 var i18n = window.PayI18n;
+                var expiredOverlayEl = null;
 
                 function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+                function showExpiredOverlay() {
+                    if (expiredOverlayEl) return;
+                    var overlay = document.createElement('div');
+                    overlay.className = 'pay-overlay is-expired-overlay';
+                    overlay.innerHTML = '<div class="pay-expired-modal" role="dialog" aria-modal="true">'
+                        + '<div class="pay-expired-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="26"></circle><polyline points="32 17 32 32 42 38"></polyline></svg></div>'
+                        + '<div class="pay-expired-title">' + i18n.expiredTitle + '</div>'
+                        + '<div class="pay-expired-desc">' + i18n.expiredDesc1 + '<br>' + i18n.expiredDesc2 + '</div>'
+                        + '</div>';
+                    if (redirectUrl) {
+                        var btn = document.createElement('a');
+                        btn.className = 'pay-expired-btn';
+                        btn.href = redirectUrl;
+                        btn.textContent = i18n.expiredBtn;
+                        overlay.firstChild.appendChild(btn);
+                    }
+                    expiredOverlayEl = overlay;
+                    document.body.appendChild(overlay);
+                    requestAnimationFrame(function () { overlay.classList.add('show'); });
+                }
 
                 function updateCountdown() {
                     if (cardEl.classList.contains('is-paid')) return;
@@ -144,6 +167,7 @@ else
                         timerBorder.setProgress(0);
                         cardEl.classList.add('is-expired');
                         statusTextEl.textContent = i18n.statusExpired;
+                        showExpiredOverlay();
                         return;
                     }
                     if (!totalSeconds || totalSeconds < diff) {
@@ -174,7 +198,6 @@ else
 
                 var checkTimer;
                 function check() {
-                    var redirectUrl = "@(Model?.RedirectUrl)";
                     $.get("/Check/@(Model?.Id)").then(function (x) {
                         if (x === 'Pending') {
                             // waiting
@@ -183,6 +206,10 @@ else
                             location.reload();
                         } else if (x === 'Paid') {
                             clearInterval(checkTimer);
+                            if (expiredOverlayEl && expiredOverlayEl.parentNode) {
+                                expiredOverlayEl.parentNode.removeChild(expiredOverlayEl);
+                                expiredOverlayEl = null;
+                            }
                             cardEl.classList.remove('is-expired');
                             cardEl.classList.add('is-paid');
                             countdownEl.classList.add('paid');

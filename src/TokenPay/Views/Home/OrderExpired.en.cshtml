@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Order Expired";
+    ViewData["Title"] = "Payment Expired";
     ViewData["BodyClass"] = "pay-page";
 }
 @using TokenPay.Domains;
@@ -18,16 +18,19 @@
 }
 else
 {
-    <div class="pay-state-wrap">
-        <div class="pay-state">
-            <div class="pay-state-icon danger">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+    <div class="pay-expired-backdrop">
+        <div class="pay-expired-modal" role="dialog" aria-modal="true" aria-labelledby="expiredTitle">
+            <div class="pay-expired-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="32" cy="32" r="26"></circle>
+                    <polyline points="32 17 32 32 42 38"></polyline>
+                </svg>
             </div>
-            <div class="pay-state-title">Order has expired</div>
-            <div class="pay-state-desc">Payment window closed. Please create a new order to continue.</div>
+            <h1 class="pay-expired-title" id="expiredTitle">Payment Expired</h1>
+            <p class="pay-expired-desc">Sorry, the payment time has expired.<br />Please initiate a new payment.</p>
             @if (!string.IsNullOrEmpty(Model.RedirectUrl))
             {
-                <a class="btn-back" href="@Model.RedirectUrl">Back to merchant</a>
+                <a class="pay-expired-btn" href="@Model.RedirectUrl">Return to Merchant</a>
             }
         </div>
     </div>
